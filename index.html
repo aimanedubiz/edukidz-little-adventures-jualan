@@ -26,6 +26,13 @@
 @media(max-width:850px){.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:630px){.game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:460px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+.affiliate-tools form{display:grid;gap:.6rem;max-width:38rem;margin:1rem 0}
+.affiliate-tools label{font-weight:750}
+.affiliate-tools input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #63748e;border-radius:.65rem;padding:.65rem}
+.affiliate-tools button{justify-self:start;border:0;cursor:pointer}
+.affiliate-tools .secondary{color:white}
+.affiliate-tools #affiliate-status{margin:0}
 </style>
 
 </head>
@@ -123,8 +130,68 @@
 <details><summary>Perlu pasang aplikasi?</summary><p>Permainan dibuka terus melalui pelayar pada telefon, tablet atau komputer.</p></details>
 <details><summary>Apa yang termasuk dalam pakej RM13.90?</summary><p>Pakej ini merangkumi semua 50 permainan Little Adventures dalam koleksi ini. Keluaran baharu akan dijual secara berasingan.</p></details>
 </section>
+<section class="wrap faq affiliate-tools" id="affiliate" aria-labelledby="affiliate-title">
+<details>
+<summary id="affiliate-title">Untuk affiliate EDU KIDZ</summary>
+<p>Salin pautan BCL untuk Little Adventures daripada <a href="https://bcl.my/affiliate" target="_blank" rel="noopener">Promotion Links</a>. Tampal di bawah untuk dapatkan pautan laman jualan dengan rujukan anda.</p>
+<form id="affiliate-form">
+<label for="affiliate-source">Pautan BCL affiliate anda</label>
+<input id="affiliate-source" type="url" required placeholder="https://…" autocomplete="off">
+<button class="button primary" type="submit">Jana Pautan Jualan</button>
+<label for="affiliate-output" id="affiliate-output-label" hidden>Pautan untuk dikongsi</label>
+<input id="affiliate-output" type="url" readonly hidden>
+<button id="affiliate-copy" class="button secondary" type="button" hidden>Salin Pautan</button>
+<p id="affiliate-status" role="status"></p>
+</form>
+</details>
+</section>
 </main>
-<footer class="wrap">EDU KIDZ · owned by MCP7075 · <a href="https://bcl.my/affiliate">Portal Affiliate</a></footer>
+<footer class="wrap">EDU KIDZ · owned by MCP7075 · <a href="#affiliate">Pautan Affiliate</a></footer>
+<script>
+"use strict";
+const buy = document.querySelector(".buy");
+const checkout = new URL(buy.href);
+const affiliateId = new URL(location.href).searchParams.get("aff");
+const validId = id => /^[1-9][0-9]{0,14}$/.test(id || "");
+if (validId(affiliateId)) {
+  checkout.pathname += "/" + affiliateId;
+  buy.href = checkout.href;
+}
+
+const affiliateForm = document.querySelector("#affiliate-form");
+const output = document.querySelector("#affiliate-output");
+const outputLabel = document.querySelector("#affiliate-output-label");
+const copy = document.querySelector("#affiliate-copy");
+const status = document.querySelector("#affiliate-status");
+
+affiliateForm.addEventListener("submit", event => {
+  event.preventDefault();
+  let source;
+  try { source = new URL(document.querySelector("#affiliate-source").value); }
+  catch { source = null; }
+  const match = source?.pathname.match(/^\/form\/little-adventures-50-mini-games\/([1-9][0-9]{0,14})\/?$/);
+  if (source?.origin !== checkout.origin || !match) {
+    output.value = "";
+    output.hidden = outputLabel.hidden = copy.hidden = true;
+    status.textContent = "Tampal pautan affiliate Little Adventures yang disalin daripada BCL.";
+    return;
+  }
+  const salesLink = new URL(location.pathname, location.origin);
+  salesLink.searchParams.set("aff", match[1]);
+  output.value = salesLink.href;
+  output.hidden = outputLabel.hidden = copy.hidden = false;
+  status.textContent = "Pautan laman jualan anda sudah sedia untuk dikongsi.";
+});
+
+copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = "Pautan sudah disalin.";
+  } catch {
+    output.select();
+    status.textContent = "Salin pautan yang dipilih.";
+  }
+});
+</script>
 </body>
 </html>
-
